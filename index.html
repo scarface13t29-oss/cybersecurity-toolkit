@@ -1,0 +1,348 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0">
+<meta name="description" content="Rudra Security Toolkit is a browser-based cybersecurity and developer utility suite for testing, learning, and defensive security workflows.">
+<meta name="keywords" content="cybersecurity toolkit, developer tools, security utilities, password audit, hash tools, DNS lookup, JWT decoder, browser security">
+<meta name="author" content="Rudra Security Lab">
+<meta name="theme-color" content="#07141d">
+<meta name="robots" content="index, follow">
+<meta property="og:title" content="Rudra Security Toolkit">
+<meta property="og:description" content="Browser-based cybersecurity and developer utilities for security education and defensive analysis.">
+<meta property="og:type" content="website">
+<meta property="og:image" content="favicon.svg">
+<meta property="og:site_name" content="Rudra Security Toolkit">
+<link rel="icon" type="image/svg+xml" href="favicon.svg">
+<link rel="apple-touch-icon" href="favicon.svg">
+<title>Rudra Security Toolkit</title>
+<style>
+:root{
+ --bg:#05090e;--panel:#0a1119;--panel2:#0e1822;--line:#1b2a38;
+ --text:#e9f2fb;--muted:#8395a8;--green:#63e6a7;--cyan:#61d8ff;
+ --yellow:#ffd166;--red:#ff647c;--shadow:0 20px 70px rgba(0,0,0,.45);
+ --sidebar:#050a0f;--input:#0a141e;--button:#0d1721;--button-text:#e9f2fb;--surface-1:#0a141d;--surface-2:#071019;
+}
+body.light{
+ --bg:#edf3f7;--panel:#ffffff;--panel2:#f4f7f9;--line:#d3dde8;
+ --text:#101820;--muted:#5d6d79;--green:#10855d;--cyan:#0a7fae;
+ --yellow:#a56900;--red:#c42f52;--shadow:0 18px 45px rgba(15,23,42,.08);
+ --sidebar:#f3f7fb;--input:#f0f4f8;--button:#edf3f7;--button-text:#101820;--surface-1:#ffffff;--surface-2:#f4f7f9;
+}
+*{box-sizing:border-box}html{scroll-behavior:smooth}
+body{position:relative;margin:0;min-height:100vh;background:radial-gradient(circle at 15% 10%,rgba(97,216,255,.22),transparent 28%),radial-gradient(circle at 85% 15%,rgba(99,230,167,.18),transparent 25%),var(--bg);color:var(--text);font:14px/1.55 Inter,Segoe UI,Arial,sans-serif;transition:background .2s ease,color .2s ease;overflow-x:hidden;isolation:isolate}
+body::before{content:"";position:fixed;inset:-25% -10% auto auto;width:46vw;height:46vw;border-radius:50%;background:radial-gradient(circle,rgba(97,216,255,.18),transparent 65%);filter:blur(24px);animation:floatOrb 18s ease-in-out infinite alternate;z-index:-2}
+body::after{content:"";position:fixed;inset:0;background-image:linear-gradient(rgba(255,255,255,.03) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.03) 1px,transparent 1px);background-size:28px 28px;mask-image:radial-gradient(circle at center, black 42%, transparent 92%);pointer-events:none;z-index:-1;animation:gridDrift 20s linear infinite}
+button,input,textarea,select{font:inherit}button{cursor:pointer;transition:transform .18s ease,box-shadow .18s ease,border-color .18s ease,filter .18s ease}button:hover{transform:translateY(-1px);filter:brightness(1.04)}
+.app{display:flex;min-height:100vh;position:relative}
+.sidebar{position:fixed;left:0;top:0;bottom:0;width:245px;background:rgba(5,10,15,.8);border-right:1px solid rgba(255,255,255,.08);padding:22px 16px;z-index:30;backdrop-filter:blur(18px);box-shadow:inset -1px 0 0 rgba(255,255,255,.04);animation:slideInLeft .65s ease}
+body.light .sidebar{background:rgba(243,247,251,.82);border-right-color:rgba(31,41,55,.08)}
+.brand{display:flex;gap:11px;align-items:center;margin-bottom:25px;padding:6px 4px}.avatar{width:44px;height:44px;border-radius:50%;object-fit:cover;border:1px solid rgba(99,230,167,.5);background:#10202b;box-shadow:0 12px 26px rgba(99,230,167,.2);animation:pulseGlow 3s ease-in-out infinite}
+.brand b{display:block;letter-spacing:.18em;font-size:12px}.brand small{color:var(--muted)}
+.nav{display:grid;gap:8px}.nav button{border:1px solid transparent;background:rgba(255,255,255,.02);color:#b8c7d5;text-align:left;padding:11px 12px;border-radius:12px;position:relative;overflow:hidden}.nav button::before{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(99,230,167,.12),transparent 70%);opacity:0;transition:opacity .2s ease}.nav button:hover::before,.nav button.active::before{opacity:1}.body.light .nav button{color:#425065}.nav button:hover,.nav button.active{background:rgba(99,230,167,.08);border-color:rgba(99,230,167,.25);color:var(--green);box-shadow:0 12px 20px rgba(99,230,167,.1)}body.light .nav button:hover,body.light .nav button.active{background:rgba(16,133,93,.06);border-color:rgba(16,133,93,.18);color:var(--green)}
+.sidefoot{position:absolute;bottom:18px;left:16px;right:16px;color:var(--muted);font-size:11px;line-height:1.5}
+.main{margin-left:245px;width:calc(100% - 245px);padding:28px;max-width:1600px;position:relative;z-index:1}
+.top{display:flex;justify-content:space-between;gap:20px;align-items:center;margin-bottom:24px}.eyebrow{color:var(--green);font-weight:800;letter-spacing:2px;font-size:11px;text-transform:uppercase;animation:fadeUp .6s ease both}.title{font-size:clamp(28px,4vw,48px);line-height:1.05;margin:4px 0;letter-spacing:-.04em;animation:fadeUp .7s ease both}.subtitle{color:var(--muted);max-width:750px;animation:fadeUp .8s ease both}
+.topactions{display:flex;gap:8px;animation:fadeUp .75s ease both}.btn{border:1px solid var(--line);background:linear-gradient(180deg,rgba(255,255,255,.04),rgba(255,255,255,.02));color:var(--button-text);border-radius:12px;padding:10px 13px;box-shadow:0 10px 18px rgba(0,0,0,.12)}.btn:hover{border-color:rgba(99,230,167,.45);box-shadow:0 14px 25px rgba(99,230,167,.14)}.btn.primary{background:linear-gradient(135deg,#63e6a7,#61d8ff);color:#031016;border:0;font-weight:800;box-shadow:0 16px 28px rgba(97,216,255,.24)}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:18px}.stat{position:relative;overflow:hidden;background:linear-gradient(145deg,var(--panel),var(--surface-2));border:1px solid var(--line);border-radius:18px;padding:17px;box-shadow:var(--shadow);animation:fadeUp .9s ease both}.stat::before{content:"";position:absolute;inset:-40% auto auto -20%;width:120px;height:120px;background:radial-gradient(circle,rgba(99,230,167,.17),transparent 60%);animation:orbPulse 3.2s ease-in-out infinite alternate}.stat b{display:block;font-size:27px;letter-spacing:-.04em;position:relative}.stat span{display:block;color:var(--muted);font-size:11px;margin-top:3px;position:relative}
+.searchbar{display:flex;gap:10px;margin:18px 0;animation:fadeUp .9s ease both}.searchbar input{flex:1;background:rgba(10,20,30,.38);border:1px solid var(--line);color:var(--text);padding:14px 15px;border-radius:14px;outline:none;box-shadow:inset 0 1px 0 rgba(255,255,255,.04)}.searchbar input::placeholder{color:var(--muted)}.searchbar input:focus{border-color:rgba(99,230,167,.5);box-shadow:0 0 0 4px rgba(99,230,167,.08)}
+.cats{display:flex;gap:7px;flex-wrap:wrap;margin-bottom:16px;animation:fadeUp 1s ease both}.cat{background:rgba(255,255,255,.02);color:var(--muted);border:1px solid var(--line);padding:7px 12px;border-radius:999px;transition:all .2s ease}.cat:hover{transform:translateY(-1px)}.cat.active{background:linear-gradient(135deg,var(--green),#8ef7d0);color:#04100b;border-color:transparent;font-weight:800;box-shadow:0 12px 22px rgba(99,230,167,.22)}
+.grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}.card{background:linear-gradient(145deg,var(--surface-1),var(--surface-2));border:1px solid var(--line);border-radius:16px;padding:16px;min-height:145px;transition:transform .2s ease,box-shadow .2s ease,border-color .2s ease;display:flex;flex-direction:column;position:relative;overflow:hidden;box-shadow:0 18px 30px rgba(0,0,0,.14);animation:fadeUp .6s ease both}.card::before{content:"";position:absolute;inset:-30% auto auto -20%;width:160px;height:160px;background:radial-gradient(circle,rgba(97,216,255,.14),transparent 60%);opacity:0;transition:opacity .2s ease}.card:hover{transform:translateY(-5px) scale(1.01);border-color:rgba(99,230,167,.35);box-shadow:0 24px 50px rgba(6,15,24,.26)}.card:hover::before{opacity:1}.icon{font-size:25px;filter:drop-shadow(0 10px 16px rgba(97,216,255,.14))}.card h3{font-size:14px;margin:9px 0 4px}.card p{font-size:11px;color:var(--muted);margin:0;line-height:1.5}.card .launch{margin-top:auto;padding-top:12px;color:var(--green);font-size:11px;font-weight:800;letter-spacing:.08em}
+.section{margin-top:30px}.section h2{font-size:18px;animation:fadeUp .9s ease both}.terminal{background:#03070a;border:1px solid #1c333d;border-radius:18px;overflow:hidden;box-shadow:var(--shadow);position:relative}.terminal::before{content:"";position:absolute;inset:0;background:linear-gradient(rgba(99,230,167,.04),transparent 20%,rgba(97,216,255,.04));pointer-events:none}.body.light .terminal{background:#eef7fb;border-color:#cfe0ee}.termhead{padding:10px 13px;border-bottom:1px solid #15252e;color:var(--muted);font-size:11px;background:rgba(255,255,255,.02)}.termout{height:260px;overflow:auto;padding:15px;font:12px/1.7 ui-monospace,SFMono-Regular,Consolas,monospace;color:#b8ffd9;position:relative;scrollbar-color:rgba(99,230,167,.3) transparent}.termout::-webkit-scrollbar{width:8px}.termout::-webkit-scrollbar-thumb{background:rgba(99,230,167,.25);border-radius:999px}.terminput{display:flex;border-top:1px solid #15252e;background:rgba(0,0,0,.12)}.terminput span{padding:12px;color:var(--green);font-family:monospace}.terminput input{flex:1;background:transparent;border:0;color:#fff;outline:0;padding:12px;font-family:monospace}.body.light .terminput input{color:#101820}
+footer{color:var(--muted);text-align:center;padding:35px 0 10px;font-size:11px;animation:fadeUp 1.1s ease both}
+.overlay{position:fixed;inset:0;background:rgba(4,8,12,.72);backdrop-filter:blur(10px);display:none;align-items:center;justify-content:center;z-index:100}.overlay.show{display:flex;animation:fadeIn .2s ease}.modal{width:min(900px,94vw);max-height:90vh;background:linear-gradient(180deg,var(--panel),rgba(10,17,25,.92));border:1px solid var(--line);border-radius:18px;box-shadow:0 30px 100px rgba(0,0,0,.45);overflow:hidden;color:var(--text);animation:modalRise .22s ease}.modalhead{display:flex;align-items:center;justify-content:space-between;padding:16px 18px;border-bottom:1px solid var(--line);background:rgba(255,255,255,.02)}.modalhead b{font-size:16px}.modalbody{padding:18px;overflow:auto;max-height:calc(90vh - 62px)}.form{display:grid;gap:10px}.form label{font-size:11px;color:var(--muted)}.form input,.form textarea,.form select{width:100%;background:var(--input);border:1px solid var(--line);color:var(--text);border-radius:10px;padding:11px;outline:0;transition:border-color .18s ease,box-shadow .18s ease}.form input:focus,.form textarea:focus,.form select:focus{border-color:rgba(99,230,167,.5);box-shadow:0 0 0 4px rgba(99,230,167,.08)}.form textarea{min-height:170px;resize:vertical}.row{display:grid;grid-template-columns:1fr 1fr;gap:10px}.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}.result{background:var(--panel2);border:1px solid var(--line);border-radius:11px;padding:13px;margin-top:12px;overflow:auto;white-space:pre-wrap;word-break:break-word;box-shadow:inset 0 1px 0 rgba(255,255,255,.03)}.ok{color:var(--green)}.warn{color:var(--yellow)}.bad{color:var(--red)}.meter{height:10px;background:#17212b;border-radius:99px;overflow:hidden;margin-top:9px}.body.light .meter{background:#dfeaf2}.meter i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--green),var(--cyan));transition:.3s}.mini{color:var(--muted);font-size:11px}.checklist{display:grid;gap:7px}.check{padding:9px 11px;border:1px solid var(--line);border-radius:9px;background:rgba(255,255,255,.02)}.tool-empty{grid-column:1/-1;padding:30px;text-align:center;color:var(--muted)}
+.toast{position:fixed;right:18px;bottom:18px;background:#0d1a24;border:1px solid #294152;padding:11px 14px;border-radius:10px;display:none;z-index:150;box-shadow:0 18px 35px rgba(0,0,0,.25)}body.light .toast{background:#f8fbff;color:#101820;border-color:#d7e3ee}.toast.show{display:block;animation:toastPop .22s ease}
+@keyframes fadeUp{0%{opacity:0;transform:translateY(10px)}100%{opacity:1;transform:translateY(0)}}
+@keyframes floatOrb{0%{transform:translate3d(0,0,0) scale(1)}100%{transform:translate3d(-18px,18px,0) scale(1.12)}}
+@keyframes gridDrift{0%{transform:translate3d(0,0,0)}100%{transform:translate3d(20px,16px,0)}}
+@keyframes pulseGlow{0%,100%{box-shadow:0 0 0 rgba(99,230,167,0),0 12px 26px rgba(99,230,167,.18)}50%{box-shadow:0 0 0 10px rgba(99,230,167,.08),0 18px 30px rgba(99,230,167,.22)}}
+@keyframes orbPulse{0%{opacity:.5;transform:translateX(0) translateY(0)}100%{opacity:1;transform:translateX(12px) translateY(10px)}}
+@keyframes fadeIn{from{opacity:0}to{opacity:1}}
+@keyframes modalRise{from{opacity:0;transform:translateY(14px) scale(.98)}to{opacity:1;transform:translateY(0) scale(1)}}
+@keyframes toastPop{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:translateY(0)}}
+@media(max-width:1100px){.grid{grid-template-columns:repeat(3,1fr)}.stats{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:780px){.sidebar{width:72px;padding:14px 9px}.brand div,.nav button span,.sidefoot{display:none}.brand{justify-content:center}.main{margin-left:72px;width:calc(100% - 72px);padding:18px}.grid{grid-template-columns:repeat(2,1fr)}.top{align-items:flex-start;flex-direction:column}}
+@media(max-width:520px){.grid,.stats,.row{grid-template-columns:1fr}.main{padding:13px}.topactions{width:100%}.topactions .btn{flex:1}}
+</style>
+</head>
+<body>
+<div class="app">
+<aside class="sidebar">
+  <div class="brand">
+    <img class="avatar" id="avatar" alt="Rudra avatar">
+    <div><b>RUDRA</b><small>Security Lab</small></div>
+  </div>
+  <div class="nav">
+    <button class="active" onclick="scrollToId('dashboard')">🛡️ <span>Dashboard</span></button>
+    <button onclick="focusSearch()">🔎 <span>Tool Search</span></button>
+    <button onclick="openTool('terminal')">⌘ <span>Terminal</span></button>
+    <button onclick="openTool('password')">🔐 <span>Password Audit</span></button>
+    <button onclick="openTool('hash')">#️⃣ <span>Hash Tools</span></button>
+    <button onclick="openTool('network')">🌐 <span>Network Tools</span></button>
+  </div>
+  <div class="sidefoot">Browser-only utilities<br>For learning & defensive use</div>
+</aside>
+
+<main class="main" id="dashboard">
+<section class="top">
+  <div>
+    <div class="eyebrow">CYBERSECURITY • DEVELOPER • PRIVACY</div>
+    <div class="title">Rudra Security Toolkit</div>
+    <div class="subtitle">A premium browser-based collection of security-learning, cryptography, encoding, networking and developer utilities. No server required.</div>
+  </div>
+  <div class="topactions">
+    <button class="btn" onclick="toggleTheme()">◐ Theme</button>
+    <button class="btn primary" onclick="openTool('terminal')">⌘ Terminal</button>
+  </div>
+</section>
+
+<section class="stats">
+ <div class="stat"><b id="toolCount">50+</b><span>Browser Tools</span></div>
+ <div class="stat"><b>100%</b><span>Client-side utilities</span></div>
+ <div class="stat"><b id="favCount">0</b><span>Favorites</span></div>
+ <div class="stat"><b id="clock">--:--:--</b><span>Local time</span></div>
+</section>
+
+<div class="searchbar">
+ <input id="search" placeholder="Search tools...  e.g. JWT, SHA, DNS, JSON, password" oninput="renderTools()">
+ <button class="btn" onclick="clearSearch()">Clear</button>
+</div>
+<div class="cats" id="cats"></div>
+<div class="grid" id="toolGrid"></div>
+
+<section class="section">
+<h2>⌘ Animated Security Terminal</h2>
+<div class="terminal">
+ <div class="termhead">rudra@security-lab:~$ — educational browser terminal</div>
+ <div class="termout" id="termout"></div>
+ <div class="terminput"><span>❯</span><input id="termInput" autocomplete="off" placeholder="type help and press Enter"></div>
+</div>
+</section>
+
+<footer>© <span id="year"></span> Rudra Security Toolkit • Built for security education and defensive analysis</footer>
+</main>
+</div>
+
+<div class="overlay" id="overlay">
+ <div class="modal">
+  <div class="modalhead"><b id="modalTitle">Tool</b><button class="btn" onclick="closeModal()">✕</button></div>
+  <div class="modalbody" id="modalBody"></div>
+ </div>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+const tools=[
+["password","🔐","Password Strength Audit","Password Security","Analyze length, character classes, entropy estimate and common-pattern warnings."],
+["hash","#️⃣","SHA-256 / SHA-384 / SHA-512","Cryptography","Hash text locally with the Web Crypto API."],
+["hmac","🔏","HMAC-SHA256","Cryptography","Create a keyed HMAC locally in the browser."],
+["jwt","🧩","JWT Decoder","Web Security","Decode JWT header and payload without verifying the signature."],
+["base64","🔤","Base64 Encoder / Decoder","Encoding","Encode and decode UTF-8 Base64 text."],
+["url","🔗","URL Encoder / Decoder","Encoding","Encode or decode URL components."],
+["hex","🔢","Hex / ASCII Converter","Encoding","Convert text to hexadecimal and hexadecimal to text."],
+["binary","01","Binary Converter","Encoding","Convert text to binary and binary back to text."],
+["unicode","Ω","Unicode Inspector","Encoding","Inspect Unicode code points in text."],
+["uuid","🆔","UUID Generator","Developer","Generate cryptographically strong UUID v4 values."],
+["json","{}","JSON Formatter","Developer","Format, validate and minify JSON."],
+["jsonpath","🔍","JSON Key Inspector","Developer","List keys and value types from JSON."],
+["regex","🧪","Regex Tester","Developer","Test regular expressions against text."],
+["text","📝","Text Analyzer","Developer","Count words, characters, lines, digits and letters."],
+["case","Aa","Case Converter","Developer","Convert text between common cases."],
+["slug","🔗","Slug Generator","Developer","Create URL-friendly slugs."],
+["urlparse","🌍","URL Parser","Web Security","Inspect URL protocol, host, port, path and query."],
+["headers","📋","HTTP Header Viewer","Web Security","Fetch same-origin/public URLs when CORS permits and inspect response headers."],
+["cors","🧱","CORS Analyzer","Web Security","Check browser-accessible CORS response behavior."],
+["cookies","🍪","Cookie Security Inspector","Web Security","Inspect cookies visible to JavaScript and explain security flags."],
+["ua","🖥️","User-Agent Analyzer","Browser","Inspect browser user-agent information."],
+["ip","🌐","Public IP Lookup","Network","Retrieve your public IP using a public IP service."],
+["dns","📡","DNS Lookup","Network","Resolve common DNS record types through Google DNS-over-HTTPS."],
+["network","📶","Network Information","Network","Inspect browser network type and connection hints."],
+["port","🔌","Port Reference","Network","Look up common service ports locally."],
+["subnet","🧮","IPv4 Subnet Calculator","Network","Calculate network, broadcast and host range."],
+["ipv6","6️⃣","IPv6 Inspector","Network","Basic IPv6 syntax and compression helper."],
+["timestamp","⏱️","Unix Timestamp Converter","Developer","Convert Unix seconds/milliseconds and ISO dates."],
+["epoch","🕒","Epoch Now","Developer","Show current Unix timestamps."],
+["color","🎨","Color Converter","Developer","Convert HEX to RGB and RGB to HEX."],
+["gradient","🌈","CSS Gradient Generator","Developer","Create copy-ready CSS gradients."],
+["shadow","◼️","CSS Shadow Generator","Developer","Generate CSS box-shadow values."],
+["qrtext","▣","QR Text Link","Utilities","Create a QR image URL for text using a public QR service."],
+["passwordgen","🎲","Secure Password Generator","Password Security","Generate passwords with crypto randomness."],
+["passphrase","🗝️","Passphrase Generator","Password Security","Generate memorable random passphrases."],
+["entropy","📊","Password Entropy Estimator","Password Security","Estimate password entropy from character pool and length."],
+["hashfile","📄","File SHA-256","Cryptography","Hash a local file without uploading it."],
+["base32","🧬","Base32 Reference","Encoding","Encode/decode helper for common Base32 data."],
+["rot13","🔄","ROT13","Encoding","Apply reversible ROT13 transformation."],
+["html","🏷️","HTML Escape","Encoding","Escape or unescape HTML entities."],
+["cssmin","⚡","CSS Whitespace Cleaner","Developer","Clean unnecessary CSS whitespace."],
+["jsjson","📦","JSON Object Preview","Developer","Safely preview parsed JSON structure."],
+["date","📅","Date Formatter","Developer","Convert date/time into useful formats."],
+["random","🎯","Secure Random Number","Utilities","Generate cryptographically secure random integers."],
+["colorcontrast","◐","Color Contrast Checker","Accessibility","Calculate WCAG-style contrast ratio."],
+["checklist","🛡️","Security Checklist","Security","Run a local security hygiene checklist."],
+["owasp","📚","OWASP Quick Reference","Security","Quick defensive references for common web risks."],
+["headersgen","🛡️","Security Headers Generator","Web Security","Generate recommended defensive response-header templates."],
+["csp","🔒","CSP Builder","Web Security","Build a basic Content-Security-Policy string."],
+["passwordmask","🙈","Password Mask Test","Password Security","Inspect password visibility behavior and strength without storing it."],
+["terminal","⌘","Animated Security Terminal","Utilities","Interactive educational terminal with safe local commands."]
+];
+
+let activeCat="All";
+const cats=["All",...new Set(tools.map(t=>t[3]))];
+const $=id=>document.getElementById(id);
+const safeSetText=(id,value)=>{const el=$(id); if(!el) return false; el.textContent=String(value); return true;};
+const safeGetText=(id)=>{const el=$(id); return el?el.textContent:"";};
+window.tools=tools;
+function escapeHTML(s){return String(s).replace(/[&<>"']/g,m=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#039;"}[m]));}
+function toast(s){const el=$("toast"); if(!el) return; el.textContent=s; el.classList.add("show"); setTimeout(()=>el.classList.remove("show"),2200);}
+function copyText(s){const value=String(s ?? ""); const fallbackCopy=(text)=>{const ta=document.createElement("textarea"); ta.value=text; ta.style.position="fixed"; ta.style.opacity="0"; document.body.appendChild(ta); ta.focus(); ta.select(); try{document.execCommand("copy");toast("Copied to clipboard");}catch{toast("Copy not available");} finally{document.body.removeChild(ta);}};
+if(navigator.clipboard && window.isSecureContext){navigator.clipboard.writeText(value).then(()=>toast("Copied to clipboard")).catch(()=>fallbackCopy(value));} else {fallbackCopy(value);}}
+
+function renderCats(){
+ $("cats").innerHTML=cats.map(c=>`<button class="cat ${c===activeCat?"active":""}" onclick="setCat('${escapeHTML(c)}')">${escapeHTML(c)}</button>`).join("");
+}
+function setCat(c){activeCat=c;renderCats();renderTools();}
+function renderTools(){
+ const q=$("search").value.toLowerCase().trim();
+ const list=tools.filter(t=>(activeCat==="All"||t[3]===activeCat)&&(!q||t[1].includes(q)||t[2].toLowerCase().includes(q)||t[3].toLowerCase().includes(q)||t[4].toLowerCase().includes(q)));
+ $("toolGrid").innerHTML=list.length?list.map(t=>`<div class="card"><div class="icon">${t[1]}</div><h3>${t[2]}</h3><p>${t[4]}</p><div class="launch" onclick="openTool('${t[0]}')">OPEN TOOL →</div></div>`).join(""):`<div class="tool-empty">No tools found. Try another search.</div>`;
+ $("toolCount").textContent=tools.length+"+";
+}
+function clearSearch(){$("search").value="";activeCat="All";renderCats();renderTools();}
+function focusSearch(){$("search").focus();scrollToId("dashboard");}
+function scrollToId(id){document.getElementById(id)?.scrollIntoView({behavior:"smooth"});}
+function closeModal(){$("overlay").classList.remove("show");}
+$("overlay").addEventListener("click",e=>{if(e.target===$("overlay"))closeModal();});
+document.addEventListener("keydown",e=>{if(e.key==="Escape")closeModal();if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==="k"){e.preventDefault();focusSearch();}});
+function modal(title,html){$("modalTitle").textContent=title;$("modalBody").innerHTML=html;$("overlay").classList.add("show");}
+
+function field(label,html){return `<div class="form"><label>${label}</label>${html}</div>`}
+function openTool(id){
+ switch(id){
+ case"password": return modal("🔐 Password Strength Audit",`<div class="form"><label>Password (processed only in your browser)</label><input id="pw" type="password" oninput="auditPassword()"><div class="meter"><i id="pwm"></i></div><div id="pwout" class="result">Enter a password to analyze it.</div><button class="btn" onclick="togglePw()">Show / Hide</button></div>`);
+ case"hash": return modal("🔑 Hash Generator",`${field("Text",`<textarea id="hashText" placeholder="Enter text..."></textarea>`)}<div class="actions"><button class="btn primary" onclick="makeHash('SHA-256')">SHA-256</button><button class="btn" onclick="makeHash('SHA-384')">SHA-384</button><button class="btn" onclick="makeHash('SHA-512')">SHA-512</button></div><div id="hashOut" class="result">Result appears here.</div>`);
+ case"hmac": return modal("🔏 HMAC-SHA256",`${field("Secret key",`<input id="hkey">`)}${field("Message",`<textarea id="hmsg"></textarea>`)}<button class="btn primary" onclick="makeHmac()">Generate HMAC</button><div id="hmacOut" class="result"></div>`);
+ case"jwt": return modal("🧩 JWT Decoder",`${field("JWT token",`<textarea id="jwtText" placeholder="eyJ..."></textarea>`)}<button class="btn primary" onclick="decodeJWT()">Decode</button><div id="jwtOut" class="result"></div><div class="mini">Decoding does not verify the JWT signature or prove authenticity.</div>`);
+ case"base64": return modal("🔤 Base64",`${field("Text",`<textarea id="b64Text"></textarea>`)}<div class="actions"><button class="btn primary" onclick="b64('enc')">Encode</button><button class="btn" onclick="b64('dec')">Decode</button></div><div id="b64Out" class="result"></div>`);
+ case"url": return modal("🔗 URL Encoder / Decoder",`${field("Text or URL",`<textarea id="urlText"></textarea>`)}<div class="actions"><button class="btn primary" onclick="urlTool('enc')">Encode</button><button class="btn" onclick="urlTool('dec')">Decode</button></div><div id="urlOut" class="result"></div>`);
+ case"hex": return modal("🔢 Hex / ASCII",`${field("Input",`<textarea id="hexText"></textarea>`)}<div class="actions"><button class="btn primary" onclick="hexTool('tohex')">Text → Hex</button><button class="btn" onclick="hexTool('totext')">Hex → Text</button></div><div id="hexOut" class="result"></div>`);
+ case"binary": return modal("01 Binary Converter",`${field("Input",`<textarea id="binText"></textarea>`)}<div class="actions"><button class="btn primary" onclick="binTool('tobin')">Text → Binary</button><button class="btn" onclick="binTool('totext')">Binary → Text</button></div><div id="binOut" class="result"></div>`);
+ case"unicode": return modal("Ω Unicode Inspector",`${field("Text",`<textarea id="uniText"></textarea>`)}<button class="btn primary" onclick="unicodeTool()">Inspect</button><div id="uniOut" class="result"></div>`);
+ case"uuid": return modal("🆔 UUID Generator",`<button class="btn primary" onclick="genUUID()">Generate UUID v4</button><div id="uuidOut" class="result"></div>`);
+ case"json": return modal("{} JSON Formatter",`${field("JSON",`<textarea id="jsonText" placeholder='{"hello":"world"}'></textarea>`)}<div class="actions"><button class="btn primary" onclick="jsonTool('pretty')">Format</button><button class="btn" onclick="jsonTool('mini')">Minify</button><button class="btn" onclick="jsonTool('keys')">Inspect Keys</button></div><div id="jsonOut" class="result"></div>`);
+ case"jsonpath": return modal("🔍 JSON Key Inspector",`${field("JSON",`<textarea id="jsonPathText"></textarea>`)}<button class="btn primary" onclick="jsonKeys()">List Keys</button><div id="jsonPathOut" class="result"></div>`);
+ case"regex": return modal("🧪 Regex Tester",`${field("Regular expression",`<input id="rx" placeholder="^[A-Z].*">`)}${field("Flags",`<input id="rxf" value="g">`)}${field("Test text",`<textarea id="rxt"></textarea>`)}<button class="btn primary" onclick="regexTool()">Test</button><div id="rxout" class="result"></div>`);
+ case"text": return modal("📝 Text Analyzer",`${field("Text",`<textarea id="ta"></textarea>`)}<button class="btn primary" onclick="textTool()">Analyze</button><div id="taout" class="result"></div>`);
+ case"case": return modal("Aa Case Converter",`${field("Text",`<textarea id="caseText"></textarea>`)}<div class="actions"><button class="btn" onclick="caseTool('upper')">UPPER</button><button class="btn" onclick="caseTool('lower')">lower</button><button class="btn" onclick="caseTool('title')">Title Case</button><button class="btn" onclick="caseTool('camel')">camelCase</button></div><div id="caseOut" class="result"></div>`);
+ case"slug": return modal("🔗 Slug Generator",`${field("Text",`<input id="slugText">`)}<button class="btn primary" onclick="slugTool()">Generate</button><div id="slugOut" class="result"></div>`);
+ case"urlparse": return modal("🌍 URL Parser",`${field("URL",`<input id="parseUrl" placeholder="https://example.com:443/path?q=1">`)}<button class="btn primary" onclick="parseURL()">Parse</button><div id="parseOut" class="result"></div>`);
+ case"headers": return modal("📋 HTTP Header Viewer",`${field("Public URL",`<input id="headerUrl" placeholder="https://example.com">`)}<button class="btn primary" onclick="headerTool()">Fetch Headers</button><div id="headerOut" class="result">Some sites block browser CORS. This tool reports that limitation rather than bypassing it.</div>`);
+ case"cors": return modal("🧱 CORS Analyzer",`${field("URL",`<input id="corsUrl" placeholder="https://example.com">`)}<button class="btn primary" onclick="corsTool()">Test Browser Access</button><div id="corsOut" class="result"></div>`);
+ case"cookies": return modal("🍪 Cookie Security Inspector",`<div class="result">${escapeHTML(document.cookie||"(No JavaScript-visible cookies)")}</div><div class="checklist"><div class="check">HttpOnly cookies are not visible to JavaScript.</div><div class="check">Secure cookies should be sent only over HTTPS.</div><div class="check">SameSite helps reduce cross-site request risks.</div></div>`);
+ case"ua": return modal("🖥️ User-Agent Analyzer",`<div class="result">${escapeHTML(navigator.userAgent)}</div><div class="result">Platform: ${escapeHTML(navigator.platform)}\nLanguage: ${escapeHTML(navigator.language)}\nOnline: ${navigator.onLine}\nCookies enabled: ${navigator.cookieEnabled}</div>`);
+ case"ip": return modal("🌐 Public IP Lookup",`<button class="btn primary" onclick="ipTool()">Find My Public IP</button><div id="ipOut" class="result">Uses api.ipify.com. Your IP is not stored by this page.</div>`);
+ case"dns": return modal("📡 DNS Lookup",`${field("Domain",`<input id="dnsDomain" placeholder="example.com">`)}<select id="dnsType"><option>A</option><option>AAAA</option><option>MX</option><option>TXT</option><option>NS</option><option>CNAME</option></select><button class="btn primary" onclick="dnsTool()">Lookup</button><div id="dnsOut" class="result"></div>`);
+ case"network": return modal("📶 Network Information",`<div class="result">${networkInfo()}</div>`);
+ case"port": return modal("🔌 Port Reference",`${field("Port",`<input id="portNum" type="number" value="443">`)}<button class="btn primary" onclick="portTool()">Lookup</button><div id="portOut" class="result"></div>`);
+ case"subnet": return modal("🧮 IPv4 Subnet Calculator",`${field("CIDR",`<input id="cidr" placeholder="192.168.1.0/24">`)}<button class="btn primary" onclick="subnetTool()">Calculate</button><div id="subnetOut" class="result"></div>`);
+ case"ipv6": return modal("6️⃣ IPv6 Inspector",`${field("IPv6",`<input id="ipv6Text" placeholder="2001:db8::1">`)}<button class="btn primary" onclick="ipv6Tool()">Inspect</button><div id="ipv6Out" class="result"></div>`);
+ case"timestamp": return modal("⏱️ Unix Timestamp Converter",`${field("Value (leave blank for now)",`<input id="tsText" placeholder="${Math.floor(Date.now()/1000)}">`)}<div class="actions"><button class="btn primary" onclick="tsTool('from')">Timestamp → Date</button><button class="btn" onclick="tsTool('to')">Now → Timestamp</button></div><div id="tsOut" class="result"></div>`);
+ case"epoch": return modal("🕒 Epoch Now",`<div class="result">Seconds: ${Math.floor(Date.now()/1000)}\nMilliseconds: ${Date.now()}</div>`);
+ case"color": return modal("🎨 Color Converter",`${field("HEX",`<input id="hexColor" value="#63e6a7">`)}<button class="btn primary" onclick="colorTool()">Convert</button><div id="colorOut" class="result"></div>`);
+ case"gradient": return modal("🌈 CSS Gradient Generator",`${field("Color 1",`<input id="g1" value="#63e6a7">`)}${field("Color 2",`<input id="g2" value="#61d8ff">`)}${field("Angle",`<input id="ga" value="135">`)}<button class="btn primary" onclick="gradientTool()">Generate</button><div id="gradOut" class="result"></div>`);
+ case"shadow": return modal("◼️ CSS Shadow Generator",`${field("X",`<input id="sx" value="0">`)}${field("Y",`<input id="sy" value="12">`)}${field("Blur",`<input id="sb" value="35">`)}${field("Opacity",`<input id="so" value=".35">`)}<button class="btn primary" onclick="shadowTool()">Generate</button><div id="shadowOut" class="result"></div>`);
+ case"qrtext": return modal("▣ QR Text Link",`${field("Text / URL",`<input id="qrText" placeholder="https://example.com">`)}<button class="btn primary" onclick="qrTool()">Create QR</button><div id="qrOut" class="result"></div>`);
+ case"passwordgen": return modal("🎲 Secure Password Generator",`${field("Length",`<input id="genLen" type="number" min="8" max="128" value="20">`)}<div class="checklist"><label><input id="genUpper" type="checkbox" checked> Uppercase</label><label><input id="genLower" type="checkbox" checked> Lowercase</label><label><input id="genNum" type="checkbox" checked> Numbers</label><label><input id="genSym" type="checkbox" checked> Symbols</label></div><button class="btn primary" onclick="generatePassword()">Generate</button><div id="genOut" class="result"></div>`);
+ case"passphrase": return modal("🗝️ Passphrase Generator",`<button class="btn primary" onclick="generatePhrase()">Generate Passphrase</button><div id="phraseOut" class="result"></div>`);
+ case"entropy": return modal("📊 Entropy Estimator",`${field("Password",`<input id="entText" type="password" oninput="entropyTool()">`)}<div id="entOut" class="result"></div>`);
+ case"hashfile": return modal("📄 File SHA-256",`<input id="fileHash" type="file"><button class="btn primary" onclick="hashFile()">Hash File Locally</button><div id="fileOut" class="result"></div>`);
+ case"base32": return modal("🧬 Base32 Reference",`<div class="result">Base32 is useful for compact text encodings. For interoperability, use the RFC 4648 alphabet: A-Z and 2-7. This toolkit keeps the main cryptographic operations in Web Crypto and avoids third-party code.</div>`);
+ case"rot13": return modal("🔄 ROT13",`${field("Text",`<textarea id="rotText"></textarea>`)}<button class="btn primary" onclick="rotTool()">Transform</button><div id="rotOut" class="result"></div>`);
+ case"html": return modal("🏷️ HTML Escape",`${field("Text",`<textarea id="htmlText"></textarea>`)}<div class="actions"><button class="btn primary" onclick="htmlTool('esc')">Escape</button><button class="btn" onclick="htmlTool('unesc')">Unescape</button></div><div id="htmlOut" class="result"></div>`);
+ case"cssmin": return modal("⚡ CSS Whitespace Cleaner",`${field("CSS",`<textarea id="cssText"></textarea>`)}<button class="btn primary" onclick="cssTool()">Clean</button><div id="cssOut" class="result"></div>`);
+ case"jsjson": return modal("📦 JSON Object Preview",`${field("JSON",`<textarea id="objText"></textarea>`)}<button class="btn primary" onclick="jsonPreview()">Preview</button><div id="objOut" class="result"></div>`);
+ case"date": return modal("📅 Date Formatter",`${field("Date",`<input id="dateText" value="${new Date().toISOString()}">`)}<button class="btn primary" onclick="dateTool()">Format</button><div id="dateOut" class="result"></div>`);
+ case"random": return modal("🎯 Secure Random Number",`${field("Minimum",`<input id="rmin" type="number" value="1">`)}${field("Maximum",`<input id="rmax" type="number" value="100">`)}<button class="btn primary" onclick="randomTool()">Generate</button><div id="randomOut" class="result"></div>`);
+ case"colorcontrast": return modal("◐ Color Contrast Checker",`${field("Foreground",`<input id="fg" value="#ffffff">`)}${field("Background",`<input id="bg" value="#05090e">`)}<button class="btn primary" onclick="contrastTool()">Check</button><div id="contrastOut" class="result"></div>`);
+ case"checklist": return modal("🛡️ Security Checklist",`<div class="checklist">${["Use MFA on important accounts","Use a unique password for every service","Keep OS and software updated","Back up important data","Review account recovery methods","Avoid entering secrets into untrusted pages","Use HTTPS for sensitive traffic","Review third-party app permissions"].map(x=>`<label class="check"><input type="checkbox"> ${x}</label>`).join("")}</div>`);
+ case"owasp": return modal("📚 OWASP Quick Reference",`<div class="checklist">${["Broken Access Control — enforce authorization server-side.","Cryptographic Failures — protect sensitive data and keys.","Injection — use parameterized queries and safe APIs.","Security Misconfiguration — minimize exposed functionality.","Authentication Failures — use MFA, strong sessions and rate limits.","Logging & Monitoring — record security events without secrets."].map(x=>`<div class="check">${x}</div>`).join("")}</div>`);
+ case"headersgen": return modal("🛡️ Security Headers Generator",`<div class="result">Content-Security-Policy: default-src 'self'; object-src 'none'; base-uri 'self'\nX-Content-Type-Options: nosniff\nReferrer-Policy: strict-origin-when-cross-origin\nPermissions-Policy: camera=(), microphone=(), geolocation=()\nStrict-Transport-Security: max-age=31536000; includeSubDomains</div><div class="mini">Review CSP directives for your actual application before deployment.</div>`);
+ case"csp": return modal("🔒 CSP Builder",`${field("default-src",`<input id="cspDefault" value="'self'">`)}${field("script-src",`<input id="cspScript" value="'self'">`)}${field("style-src",`<input id="cspStyle" value="'self' 'unsafe-inline'">`)}${field("img-src",`<input id="cspImg" value="'self' data: https:">`)}<button class="btn primary" onclick="cspTool()">Build Policy</button><div id="cspOut" class="result"></div>`);
+ case"passwordmask": return modal("🙈 Password Mask Test",`${field("Password",`<input id="maskPw" type="password" oninput="maskTest()">`)}<div id="maskOut" class="result"></div>`);
+ case"terminal": return openTerminal();
+ }
+}
+function togglePw(){const x=$("pw");x.type=x.type==="password"?"text":"password";}
+function auditPassword(){
+ const p=$("pw").value;let score=0,checks=[];
+ if(p.length>=8){score++;checks.push("✓ At least 8 characters")}else checks.push("✗ Use at least 8 characters");
+ if(p.length>=12){score++;checks.push("✓ 12+ characters")}
+ if(/[A-Z]/.test(p)){score++;checks.push("✓ Uppercase")}else checks.push("✗ Uppercase");
+ if(/[a-z]/.test(p)){score++;checks.push("✓ Lowercase")}else checks.push("✗ Lowercase");
+ if(/[0-9]/.test(p)){score++;checks.push("✓ Number")}else checks.push("✗ Number");
+ if(/[^A-Za-z0-9]/.test(p)){score++;checks.push("✓ Symbol")}else checks.push("✗ Symbol");
+ const level=score<=2?"WEAK":score<=4?"MEDIUM":score<=5?"STRONG":"VERY STRONG";$("pwm").style.width=(score/6*100)+"%";$("pwout").innerHTML=`<b class="${level==="WEAK"?"bad":level==="MEDIUM"?"warn":"ok"}">${level}</b>\nScore: ${score}/6\n\n${checks.join("\n")}\n\nTip: use a unique password or passphrase and MFA.`;
+}
+async function digestHex(algo,data){if(typeof crypto==='undefined'||!crypto.subtle) throw new Error('Web Crypto API is unavailable in this browser.'); const b=await crypto.subtle.digest(algo,new TextEncoder().encode(data)); return [...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,"0")).join(""); }
+async function makeHash(algo){const el=$("hashOut"); if(!el) return; try{const h=await digestHex(algo,($("hashText")||{value:""}).value); el.textContent=h; copyText(h);}catch(e){el.textContent="Hashing failed. Your browser may not support the Web Crypto API.";}}
+async function makeHmac(){const el=$("hmacOut"); if(!el) return; try{const key=await crypto.subtle.importKey("raw",new TextEncoder().encode(($("hkey")||{value:""}).value),{name:"HMAC",hash:"SHA-256"},false,["sign"]);const sig=await crypto.subtle.sign("HMAC",key,new TextEncoder().encode(($("hmsg")||{value:""}).value));const h=[...new Uint8Array(sig)].map(x=>x.toString(16).padStart(2,"0")).join(""); el.textContent=h; copyText(h);}catch(e){el.textContent="HMAC generation failed. Check your browser security support.";}}
+function decodeJWT(){const el=$("jwtOut"); if(!el) return; try{const p=($("jwtText")||{value:""}).value.trim().split("."); if(p.length!==3) throw 0; const d=x=>JSON.parse(decodeURIComponent(escape(atob(x.replace(/-/g,"+").replace(/_/g,"/"))))); el.textContent="HEADER\n"+JSON.stringify(d(p[0]),null,2)+"\n\nPAYLOAD\n"+JSON.stringify(d(p[1]),null,2)+"\n\n⚠ Signature NOT verified.";}catch(e){el.textContent="Invalid JWT format or payload.";}}
+function b64(m){const el=$("b64Out"); if(!el) return; try{const t=($("b64Text")||{value:""}).value;const r=m==="enc"?btoa(unescape(encodeURIComponent(t))):decodeURIComponent(escape(atob(t))); el.textContent=r; copyText(r);}catch(e){el.textContent="Invalid Base64 input.";}}
+function urlTool(m){const el=$("urlOut"); if(!el) return; try{const t=($("urlText")||{value:""}).value;const r=m==="enc"?encodeURIComponent(t):decodeURIComponent(t); el.textContent=r; copyText(r);}catch(e){el.textContent="Invalid encoded input.";}}
+function hexTool(m){const el=$("hexOut"); if(!el) return; try{const t=($("hexText")||{value:""}).value;if(m==="tohex"){el.textContent=[...new TextEncoder().encode(t)].map(x=>x.toString(16).padStart(2,"0")).join(" ")}else{el.textContent=new TextDecoder().decode(new Uint8Array(t.trim().split(/\s+/).map(x=>parseInt(x,16))))}}catch(e){el.textContent="Invalid hex.";}}
+function binTool(m){const el=$("binOut"); if(!el) return; try{const t=($("binText")||{value:""}).value;if(m==="tobin")el.textContent=[...new TextEncoder().encode(t)].map(x=>x.toString(2).padStart(8,"0")).join(" ");else el.textContent=new TextDecoder().decode(new Uint8Array(t.trim().split(/\s+/).map(x=>parseInt(x,2))))}catch(e){el.textContent="Invalid binary.";}}
+function unicodeTool(){const el=$("uniOut"); if(!el) return; el.textContent=[...($("uniText")||{value:""}).value].map(c=>`${c}  U+${c.codePointAt(0).toString(16).toUpperCase().padStart(4,"0")}`).join("\n")}
+function genUUID(){const el=$("uuidOut"); if(!el) return; const u=crypto.randomUUID(); el.textContent=u; copyText(u);}
+function jsonTool(m){const el=$("jsonOut"); if(!el) return; try{const o=JSON.parse(($("jsonText")||{value:""}).value);let r=m==="pretty"?JSON.stringify(o,null,2):m==="mini"?JSON.stringify(o):Object.keys(o).join("\n"); el.textContent=r; copyText(r);}catch(e){el.textContent="Invalid JSON.";}}
+function jsonKeys(){const el=$("jsonPathOut"); if(!el) return; try{const o=JSON.parse(($("jsonPathText")||{value:""}).value); el.textContent=Object.keys(o).map(k=>`${k} — ${Array.isArray(o[k])?"array":typeof o[k]}`).join("\n");}catch(e){el.textContent="Invalid JSON.";}}
+function regexTool(){const el=$("rxout"); if(!el) return; try{const r=new RegExp(($("rx")||{value:""}).value,($("rxf")||{value:""}).value);const t=($("rxt")||{value:""}).value;const m=[...t.matchAll(r)]; el.textContent=`Matches: ${m.length}\n\n`+m.map((x,i)=>`${i+1}: ${x[0]} at index ${x.index}`).join("\n");}catch(e){el.textContent="Regex error: "+e.message;}}
+function textTool(){const el=$("taout"); if(!el) return; const t=($("ta")||{value:""}).value; const words=t.trim()?t.trim().split(/\s+/).length:0; el.textContent=`Characters: ${t.length}\nWords: ${words}\nLines: ${t?t.split(/\n/).length:0}\nLetters: ${(t.match(/[A-Za-z]/g)||[]).length}\nDigits: ${(t.match(/[0-9]/g)||[]).length}\nSpaces: ${(t.match(/\s/g)||[]).length}`;}
+function caseTool(m){const el=$("caseOut"); if(!el) return; const t=($("caseText")||{value:""}).value; let r=m==="upper"?t.toUpperCase():m==="lower"?t.toLowerCase():m==="title"?t.toLowerCase().replace(/\b\w/g,x=>x.toUpperCase()):t.toLowerCase().replace(/[^a-z0-9]+(.)/g,(_,x)=>x.toUpperCase()); el.textContent=r; copyText(r);}
+function slugTool(){const el=$("slugOut"); if(!el) return; const r=($("slugText")||{value:""}).value.toLowerCase().trim().normalize("NFKD").replace(/[^\w\s-]/g,"").replace(/[\s_-]+/g,"-").replace(/^-+|-+$/g,""); el.textContent=r; copyText(r);}
+function parseURL(){const el=$("parseOut"); if(!el) return; try{const u=new URL(($("parseUrl")||{value:""}).value); el.textContent=`Protocol: ${u.protocol}\nHost: ${u.hostname}\nPort: ${u.port||"(default)"}\nPath: ${u.pathname}\nQuery: ${u.search}\nHash: ${u.hash}`;}catch(e){el.textContent="Invalid URL.";}}
+async function fetchJsonWithFallback(urls, initList=[]){if(typeof fetch!=="function")throw new Error("Fetch API is unavailable in this browser session.");for(let i=0;i<urls.length;i++){try{const r=await fetch(urls[i], initList[i] || {});if(!r.ok)continue;const data=await r.json();if(data&&typeof data==="object")return data;}catch(e){}}throw new Error("All network lookups failed.");}
+async function headerTool(){const el=$("headerOut");if(!el)return;const u=$("headerUrl").value;if(typeof fetch!=="function"){el.textContent="This browser does not support fetch() for network inspection.";return;}try{const r=await fetch(u,{method:"HEAD"});let s=`Status: ${r.status} ${r.statusText}\n`;r.headers.forEach((v,k)=>s+=`${k}: ${v}\n`);el.textContent=s}catch(e){el.textContent="Browser could not read this URL because the destination may block CORS or HEAD requests. This tool does not bypass CORS."}}
+async function corsTool(){const el=$("corsOut");if(!el)return;const u=$("corsUrl").value;if(typeof fetch!=="function"){el.textContent="This browser does not support fetch() for CORS testing.";return;}try{const r=await fetch(u,{mode:"cors"});el.textContent=`Browser CORS request succeeded.\nStatus: ${r.status}\nAccess-Control-Allow-Origin: ${r.headers.get("access-control-allow-origin")||"(not exposed)"}`}catch(e){el.textContent="CORS request was blocked or failed. This is a browser restriction; the toolkit does not bypass it."}}
+function networkInfo(){const c=navigator.connection||navigator.mozConnection||navigator.webkitConnection;return `Online: ${navigator.onLine}\nEffective type: ${c?.effectiveType||"Unavailable"}\nDownlink: ${c?.downlink||"Unavailable"} Mbps\nRTT: ${c?.rtt||"Unavailable"} ms\nSave data: ${c?.saveData??"Unavailable"}`}
+async function ipTool(){const el=$("ipOut");if(!el)return;try{const j=await fetchJsonWithFallback(["https://api.ipify.org?format=json","https://api64.ipify.org?format=json","https://ipapi.co/json/"],[{method:"GET",headers:{Accept:"application/json"}},{method:"GET",headers:{Accept:"application/json"}},{method:"GET",headers:{Accept:"application/json"}}]);const ip=j.ip||j.ipAddress||j.query;el.textContent=`Public IP: ${ip}`;}catch(e){el.textContent="Unable to retrieve public IP from the browser right now. Try again in a moment or check internet access."}}
+async function dnsTool(){const el=$("dnsOut");if(!el)return;const d=$("dnsDomain").value.trim();const type=$("dnsType").value;if(typeof fetch!=="function"){el.textContent="This browser does not support fetch() for DNS queries.";return;}try{const r=await fetch(`https://dns.google/resolve?name=${encodeURIComponent(d)}&type=${type}`);const j=await r.json();el.textContent=(j.Answer||[]).map(x=>`${x.name}  ${x.type}  ${x.data}`).join("\n")||"No answer returned."}catch(e){try{const r=await fetch(`https://cloudflare-dns.com/dns-query?name=${encodeURIComponent(d)}&type=${type}`,{headers:{accept:"application/dns-json"}});const j=await r.json();el.textContent=(j.Answer||[]).map(x=>`${x.name}  ${x.type}  ${x.data}`).join("\n")||"No answer returned."}catch(err){el.textContent="DNS request failed. Check the domain or connection."}}}
+const portMap={20:"FTP-data",21:"FTP",22:"SSH",23:"Telnet",25:"SMTP",53:"DNS",67:"DHCP",68:"DHCP",80:"HTTP",110:"POP3",123:"NTP",143:"IMAP",161:"SNMP",389:"LDAP",443:"HTTPS",445:"SMB",587:"SMTP submission",636:"LDAPS",993:"IMAPS",995:"POP3S",1433:"MSSQL",3306:"MySQL",3389:"RDP",5432:"PostgreSQL",6379:"Redis",8080:"HTTP alternate"};function portTool(){const p=+$("portNum").value;$("portOut").textContent=portMap[p]?`Port ${p}: ${portMap[p]}`:`Port ${p}: No built-in reference entry. A port number alone does not prove a service is running.`}
+function ipToInt(ip){const a=ip.split(".").map(Number);if(a.length!==4||a.some(x=>x<0||x>255||!Number.isInteger(x)))throw 0;return ((a[0]<<24)>>>0)+(a[1]<<16)+(a[2]<<8)+a[3]}
+function intToIP(n){return[(n>>>24)&255,(n>>>16)&255,(n>>>8)&255,n&255].join(".")}
+function subnetTool(){try{const [ip,bits]= $("cidr").value.trim().split("/");const b=+bits;if(b<0||b>32)throw 0;const x=ipToInt(ip),mask=b===0?0:(0xffffffff<<(32-b))>>>0,net=(x&mask)>>>0,bcast=(net|(~mask>>>0))>>>0;const hosts=b<=30?Math.max(0,bcast-net-1):Math.pow(2,32-b);$("subnetOut").textContent=`Network: ${intToIP(net)}\nBroadcast: ${intToIP(bcast)}\nPrefix: /${b}\nMask: ${intToIP(mask)}\nUsable host count (typical): ${hosts}`}catch(e){$("subnetOut").textContent="Enter a valid IPv4 CIDR such as 192.168.1.0/24."}}
+function ipv6Tool(){const x=$("ipv6Text").value.trim();const ok=/^([0-9a-fA-F]{0,4}:){1,7}[0-9a-fA-F]{0,4}$/.test(x);$("ipv6Out").textContent=ok?`Looks like valid IPv6 syntax.\nAddress: ${x}`:"IPv6 syntax appears invalid."}
+function tsTool(m){if(m==="to"){$("tsOut").textContent=`Seconds: ${Math.floor(Date.now()/1000)}\nMilliseconds: ${Date.now()}`}else{const n=Number($("tsText").value);const d=new Date(String(n).length>10?n:n*1000);$("tsOut").textContent=Number.isFinite(n)&&!isNaN(d)?d.toISOString():"Invalid timestamp"}}
+function hexToRGB(h){h=h.replace("#","");if(h.length===3)h=h.split("").map(x=>x+x).join("");return [parseInt(h.slice(0,2),16),parseInt(h.slice(2,4),16),parseInt(h.slice(4,6),16)]}
+function colorTool(){try{const h=$("hexColor").value.trim();const [r,g,b]=hexToRGB(h);if([r,g,b].some(isNaN))throw 0;$("colorOut").textContent=`HEX: #${h.replace("#","").toUpperCase()}\nRGB: rgb(${r}, ${g}, ${b})`; }catch(e){$("colorOut").textContent="Invalid HEX color."}}
+function gradientTool(){const r=`linear-gradient(${$("ga").value}deg, ${$("g1").value}, ${$("g2").value})`;$("gradOut").textContent=`background: ${r};`;copyText(r)}
+function shadowTool(){const r=`box-shadow: ${$("sx").value}px ${$("sy").value}px ${$("sb").value}px rgba(0,0,0,${$("so").value});`;$("shadowOut").textContent=r;copyText(r)}
+function qrTool(){const t=encodeURIComponent($("qrText").value);const url=`https://api.qrserver.com/v1/create-qr-code/?size=240x240&data=${t}`;$("qrOut").innerHTML=`<img src="${url}" alt="QR code" style="max-width:240px;border-radius:8px;background:white;padding:8px"><div class="actions"><button class="btn" onclick="copyText('${url.replace(/'/g,"%27")}')">Copy image URL</button></div>`}
+const charset={upper:"ABCDEFGHIJKLMNOPQRSTUVWXYZ",lower:"abcdefghijklmnopqrstuvwxyz",num:"0123456789",sym:"!@#$%^&*()-_=+[]{};:,.?"};
+function cryptoRandom(max){const a=new Uint32Array(1);crypto.getRandomValues(a);return a[0]%max}
+function generatePassword(){let chars="";if($("genUpper").checked)chars+=charset.upper;if($("genLower").checked)chars+=charset.lower;if($("genNum").checked)chars+=charset.num;if($("genSym").checked)chars+=charset.sym;let n=Math.max(8,Math.min(128,+$("genLen").value||20));if(!chars){$("genOut").textContent="Select at least one character set.";return}let r="";for(let i=0;i<n;i++)r+=chars[cryptoRandom(chars.length)];$("genOut").textContent=r;copyText(r)}
+const words=["amber","anchor","atlas","bamboo","cobalt","comet","crystal","delta","ember","falcon","forest","galaxy","harbor","jade","lantern","maple","meteor","nebula","ocean","orbit","pixel","quartz","river","rocket","shadow","silver","solar","storm","tiger","violet"];function generatePhrase(){const r=Array.from({length:5},()=>words[cryptoRandom(words.length)]).join("-")+"-"+(cryptoRandom(900)+100);$("phraseOut").textContent=r;copyText(r)}
+function entropyTool(){const p=$("entText").value;let pool=0;if(/[a-z]/.test(p))pool+=26;if(/[A-Z]/.test(p))pool+=26;if(/[0-9]/.test(p))pool+=10;if(/[^A-Za-z0-9]/.test(p))pool+=32;const bits=p?Math.round(p.length*Math.log2(pool||1)):0;$("entOut").textContent=`Estimated entropy: ${bits} bits\nCharacter pool estimate: ${pool}\nThis is an estimate, not a password-cracking guarantee.`}
+async function hashFile(){const f=$("fileHash").files[0];if(!f)return;$("fileOut").textContent="Hashing...";const b=await crypto.subtle.digest("SHA-256",await f.arrayBuffer());const h=[...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,"0")).join("");$("fileOut").textContent=`File: ${f.name}\nSize: ${f.size} bytes\nSHA-256: ${h}`;copyText(h)}
+function rotTool(){$("rotOut").textContent=$("rotText").value.replace(/[A-Za-z]/g,c=>String.fromCharCode((c<="Z"?90:122)>=c.charCodeAt(0)+13?c.charCodeAt(0)+13:c.charCodeAt(0)-13))}
+function htmlTool(m){const t=$("htmlText").value;let r;if(m==="esc")r=escapeHTML(t);else{const x=document.createElement("textarea");x.innerHTML=t;r=x.value}$("htmlOut").textContent=r;copyText(r)}
+function cssTool(){const r=$("cssText").value.replace(/\/\*[\s\S]*?\*\//g,"").replace(/\s+/g," ").replace(/\s*([{}:;,])\s*/g,"$1").trim();$("cssOut").textContent=r;copyText(r)}
+function jsonPreview(){try{const o=JSON.parse($("objText").value);$("objOut").textContent=`Root type: ${Array.isArray(o)?"array":typeof o}\nKeys: ${typeof o==="object"&&o?Object.keys(o).length:"n/a"}\n\n${JSON.stringify(o,null,2)}`}catch(e){$("objOut").textContent="Invalid JSON."}}
+function dateTool(){const d=new Date($("dateText").value);$("dateOut").textContent=!isNaN(d)?`Local: ${d.toString()}\nISO: ${d.toISOString()}\nUTC: ${d.toUTCString()}`:"Invalid date"}
+function randomTool(){let a=+$("rmin").value,b=+$("rmax").value;if(b<a)[a,b]=[b,a];const r=a+cryptoRandom(b-a+1);$("randomOut").textContent=String(r);copyText(String(r))}
+function contrastTool(){try{const rgb=h=>hexToRGB(h).map(v=>{v/=255;return v<=.03928?v/12.92:Math.pow((v+.055)/1.055,2.4)});const [r1,g1,b1]=rgb($("fg").value),[r2,g2,b2]=rgb($("bg").value);const l1=.2126*r1+.7152*g1+.0722*b1,l2=.2126*r2+.7152*g2+.0722*b2,ratio=(Math.max(l1,l2)+.05)/(Math.min(l1,l2)+.05);$("contrastOut").textContent=`Contrast ratio: ${ratio.toFixed(2)}:1\nWCAG AA normal text (4.5:1): ${ratio>=4.5?"PASS":"FAIL"}\nWCAG AAA normal text (7:1): ${ratio>=7?"PASS":"FAIL"}`}catch(e){$("contrastOut").textContent="Use valid 6-digit HEX colors."}}
+function cspTool(){const r=`default-src ${$("cspDefault").value}; script-src ${$("cspScript").value}; style-src ${$("cspStyle").value}; img-src ${$("cspImg").value}; object-src 'none'; base-uri 'self';`;$("cspOut").textContent=r;copyText(r)}
+function maskTest(){const p=$("maskPw").value;$("maskOut").textContent=`Length: ${p.length}\nPassword field type: password\nSuggestion: keep secrets out of URLs, logs and client-side source code.`}
+function openTerminal(){$("overlay").classList.remove("show");$("termInput").focus();termPrint("Rudra Security Terminal initialized.");termPrint("Type 'help' for safe commands.");scrollToId("dashboard");}
+function termPrint(s){$("termout").innerHTML+=`<div>${escapeHTML(s)}</div>`;$("termout").scrollTop=$("termout").scrollHeight}
+$("termInput").addEventListener("keydown",e=>{if(e.key!=="Enter")return;const c=$("termInput").value.trim();$("termInput").value="";if(!c)return;termPrint("rudra@security-lab:~$ "+c);const a=c.split(/\s+/),cmd=a[0].toLowerCase();if(cmd==="help")termPrint("help | tools | clear | about | date | uuid | hash <text> | whoami | status");else if(cmd==="tools")termPrint(`${tools.length} tools available. Use the dashboard search.`);else if(cmd==="clear")$("termout").innerHTML="";else if(cmd==="about")termPrint("Rudra Security Toolkit — client-side security learning utilities.");else if(cmd==="date")termPrint(new Date().toString());else if(cmd==="uuid")termPrint(crypto.randomUUID());else if(cmd==="whoami")termPrint("rudra@security-lab (local browser session)");else if(cmd==="status")termPrint("SYSTEM: ONLINE | MODE: CLIENT-SIDE | NETWORK: "+(navigator.onLine?"ONLINE":"OFFLINE"));else if(cmd==="hash"){digestHex("SHA-256",a.slice(1).join(" ")).then(h=>termPrint(h));}else termPrint("Unknown command. Type help.");});
+function applyTheme(mode){const isLight=mode==="light";const palette=isLight?{bg:'#edf3f7',panel:'#ffffff',panel2:'#f4f7f9',line:'#d3dde8',text:'#101820',muted:'#5d6d79',green:'#10855d',cyan:'#0a7fae',yellow:'#a56900',red:'#c42f52',sidebar:'#f3f7fb',input:'#f0f4f8',button:'#edf3f7',buttonText:'#101820',surface1:'#ffffff',surface2:'#f4f7f9'}:{bg:'#05090e',panel:'#0a1119',panel2:'#0e1822',line:'#1b2a38',text:'#e9f2fb',muted:'#8395a8',green:'#63e6a7',cyan:'#61d8ff',yellow:'#ffd166',red:'#ff647c',sidebar:'#050a0f',input:'#0a141e',button:'#0d1721',buttonText:'#e9f2fb',surface1:'#0a141d',surface2:'#071019'};Object.entries(palette).forEach(([key,val])=>document.documentElement.style.setProperty(`--${key}`,val));document.body.classList.toggle("light",isLight);document.body.classList.toggle("dark",!isLight);if(window.localStorage){try{localStorage.setItem("rudra-theme",mode);}catch(e){}}}
+function toggleTheme(){const next=document.body.classList.contains("light")?"dark":"light";applyTheme(next);}
+function initTheme(){try{const saved=localStorage.getItem("rudra-theme");applyTheme(saved==="light"?"light":"dark");}catch(e){applyTheme("dark");}}
+setInterval(()=>{$("clock").textContent=new Date().toLocaleTimeString()},1000);$("clock").textContent=new Date().toLocaleTimeString();$("year").textContent=new Date().getFullYear();
+initTheme();
+renderCats();renderTools();
+termPrint("╔══════════════════════════════════════╗");termPrint("║   RUDRA SECURITY TOOLKIT ONLINE      ║");termPrint("╚══════════════════════════════════════╝");
+termPrint(`${tools.length}+ defensive/browser utilities loaded.`);
+$("avatar").src="data:image/svg+xml,"+encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="100" height="100"><rect width="100" height="100" fill="#0d1b25"/><circle cx="50" cy="38" r="20" fill="#63e6a7"/><path d="M17 91c4-25 62-25 66 0" fill="#61d8ff"/></svg>`);
+</script>
+</body>
+</html>
